@@ -30,7 +30,25 @@ Instance::Instance(World const* producer, Neat const& descriptor)
    SeekValueAux<Tags::Solid       >(descriptor, mData.mSolid       );
    SeekValueAux<Tags::Velocity    >(descriptor, mData.mVelocity    );
    SeekValueAux<Tags::Static      >(descriptor, mData.mStatic      );
-   SeekValueAux(descriptor, mColor);
+   if (not SeekValueAux(descriptor, mColor)) {
+      // LOCAL (not upstream): the tagged seek only finds color(...), but  
+      // scenes pass a plain RGBA (e.g. Colors::Black in Mod-Vulkan's     
+      // TestRenderer), so every instance stayed white                    
+      bool found = false;
+      auto scan = [&](Many const& block) {
+         if (not found and block.GetCount() and block.template IsExact<RGBA>()) {
+            mColor = block.template As<RGBA>();
+            found = true;
+         }
+      };
+      descriptor.ForEachData([&](Many const& bucket) {
+         if (bucket.IsDeep())
+            bucket.ForEach([&](Many const& inner) { scan(inner); });
+         else
+            scan(bucket);
+         return found ? Loop::Break : Loop::Continue;
+      });
+   }
    mData.mAim.w = 1;
    VERBOSE_PHYSICS("Initialized");
 }
@@ -82,6 +100,27 @@ void Instance::Refresh() {
 /// Move, rotate, resize verb                                                 
 ///   @param verb the move verb                                               
 void Instance::Move(Verb& verb) {
+   // LOCAL (not upstream): an absolute move to a point only added an       
+   // impulse, applied as position += impulse * dt by World::Update (which  
+   // needs a flow, and didn't move anything here). Place the instance at   
+   // the point directly, as TInstance::Move documents ("sets a new        
+   // position"); relative moves and normals still go through TInstance.   
+   bool relative = false;
+   verb.ForEachDeep([&relative](RTTI::TMeta const& tag) {
+      if (tag == MetaTagOf<Tags::Relative>())
+         relative = true;
+   });
+   if (not relative) {
+      bool placed = false;
+      verb.ForEachDeep([&](Vec3 const& point) {
+         mData.mPosition = point * verb.GetMass();
+         placed = true;
+      });
+      if (placed) {
+         verb.Done();
+         return;
+      }
+   }
    mData.Move(verb);
 }
 

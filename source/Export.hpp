@@ -29,3 +29,6 @@ namespace Euclidean
    #define VERBOSE_PHYSICS(...)      LANGULUS(NOOP)
    #define VERBOSE_PHYSICS_TAB(...)  LANGULUS(NOOP)
 #endif
+
+// LOCAL (not upstream): reflect member-function verbs as abilities
+#include <Langulus/LocalMemberAbilities.hpp>
