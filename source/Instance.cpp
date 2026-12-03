@@ -95,7 +95,11 @@ void Instance::Teardown() {
 
 /// Refresh the instance's properties on environment change                   
 void Instance::Refresh() {
-   mDomain = SeekPart<Things::Mesh>();
+   const auto domain = SeekPart<Things::Mesh>();
+   if (*mDomain != domain) {
+      mDomain.Reset();
+      if (domain) mDomain = domain;
+   }
 }
 
 /// Move, rotate, resize verb                                                 
@@ -113,6 +117,18 @@ void Instance::Move(Verb& verb) {
    });
    if (not relative) {
       bool placed = false;
+      verb.ForEachDeep([&](Tag const& tag) {
+         if (!tag.IsTag<Tags::Place>()) return;
+         LglsAssert(tag.Is<Real>() and (tag.GetCount() == 2 or tag.GetCount() == 3),
+                    "move place expects two or three coordinates");
+         for (size_t i = 0; i < tag.GetCount(); ++i)
+            mData.mPosition[i] = tag.AsAt<Real>(i) * verb.GetMass();
+         placed = true;
+      });
+      if (placed) {
+         verb.Done();
+         return;
+      }
       verb.ForEachDeep([&](Vec3 const& point) {
          mData.mPosition = point * verb.GetMass();
          placed = true;

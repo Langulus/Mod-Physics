@@ -22,6 +22,8 @@ World::World(Physics const* producer, Neat const& descriptor)
    // Extract properties from descriptor and hierarchy                  
    //SeekValueAux<Tags::Size>(descriptor, mSize);
    VERBOSE_PHYSICS("Initializing...");
+   // Keep ordinary sprite scenes on one hive page until chained-page teardown is fixed.
+   mInstances.Reserve(224);
    Couple(descriptor);
    VERBOSE_PHYSICS("Initialized");
 }

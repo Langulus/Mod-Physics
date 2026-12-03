@@ -5,6 +5,7 @@
 ///                                                                           
 /// SPDX-License-Identifier: GPL-3.0-or-later                                 
 ///                                                                           
+#include <Langulus/Scene.hpp>
 #include <Langulus/CppAPI/Physical.hpp>
 #include <Langulus/Testing.hpp>
 #include <Langulus/Thing.hpp>
@@ -12,6 +13,26 @@
 
 using namespace Langulus;
 using Things::Thing;
+
+TEST_CASE("Absolute Flow placement moves one selected instance and preserves omitted depth") {
+   auto root = Thing::Root("Physics");
+   root.CreatePart<Things::World>();
+   auto sprite = root.CreateChild();
+   sprite->SetName("sprite");
+   sprite->CreatePart<Things::Instance>();
+   const auto* body = dynamic_cast<const Things::Instance*>(sprite->GetPartMeta(MetaDataOf<Things::Instance>()));
+   REQUIRE(body);
+   Things::ExecuteIn(root, Flow::Code{"(#sprite.Euclidean::Instance) move place(288, 182, 3)"});
+   auto p = body->GetModelTransform().GetPosition();
+   CHECK(p[0] == 288);
+   CHECK(p[1] == 182);
+   CHECK(p[2] == 3);
+   Things::ExecuteIn(root, Flow::Code{"(#sprite.Euclidean::Instance) move place(624, 466)"});
+   p = body->GetModelTransform().GetPosition();
+   CHECK(p[0] == 624);
+   CHECK(p[1] == 466);
+   CHECK(p[2] == 3);
+}
 
 
 template<class T>

@@ -16,7 +16,7 @@
 LANGULUS_DEFINE_MODULE(
    Euclidean::Physics, 9, "Physics",
    "Euclidean physics module, implementing spatiality", "",
-   Euclidean::Physics, Euclidean::World, Euclidean::Instance
+   Euclidean::Physics, Euclidean::World, Euclidean::Instance, Langulus::Tags::Place, Langulus::Verbs::Move
 )
 
 using namespace Euclidean;
