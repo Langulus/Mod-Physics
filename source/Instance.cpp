@@ -89,6 +89,7 @@ void Instance::Teardown() {
    mDomain.Reset();
    mData.mParent.Reset();
 
+   ProducedFrom<World>::Teardown();
    Things::Instance::Teardown();
 }
 

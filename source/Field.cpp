@@ -22,6 +22,11 @@ Field::Field(World const* producer, Neat const& descriptor)
    VERBOSE_PHYSICS("Initialized");
 }
 
+/// First stage destruction
+void Field::Teardown() {
+   Instance::Teardown();
+}
+
 /// Refresh the world component on environment change                         
 void Field::Refresh() {
 

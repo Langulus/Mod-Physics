@@ -32,6 +32,8 @@ void World::Teardown() {
    mInstances.Teardown();
    mBonds.Teardown();
    mParticles.Teardown();
+   ProducedFrom<Physics>::Teardown();
+   Things::Part::Teardown();
 }
 
 /// Refresh the world component on environment change                         

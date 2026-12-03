@@ -62,11 +62,9 @@ SCENARIO("Physics creation") {
          }
       #endif
 
-         REQUIRE(memoryState.Assert());
-         REQUIRE_FALSE(Allocator::CollectGarbage());
-
-         root.Reference(-1);
       }
+      REQUIRE(memoryState.Assert());
+      REQUIRE_FALSE(Allocator::CollectGarbage());
    }
 }
 

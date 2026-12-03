@@ -21,6 +21,7 @@ struct Euclidean::Field : Things::Field, Instance {
 public:
    Field(World const*, Neat const&);
 
+   void Teardown() override;
    void Update(Real);
    void Refresh() override;
 };

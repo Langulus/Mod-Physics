@@ -26,6 +26,7 @@ struct Euclidean::Bond : Things::Bond, ProducedFrom<Euclidean::World> {
 public:
    Bond(World const*, Neat const&);
 
+   void Teardown() override;
    void Update(Real);
    void Refresh() override;
 };

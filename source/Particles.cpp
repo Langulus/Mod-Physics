@@ -22,6 +22,11 @@ Particles::Particles(World const* producer, Neat const& descriptor)
    VERBOSE_PHYSICS("Initialized");
 }
 
+/// First stage destruction
+void Particles::Teardown() {
+   Instance::Teardown();
+}
+
 /// Refresh the particle system on environment change                         
 void Particles::Refresh() {
 

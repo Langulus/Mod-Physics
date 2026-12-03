@@ -21,6 +21,7 @@ struct Euclidean::Particles : Things::Particles, Euclidean::Instance {
 public:
    Particles(World const*, Neat const&);
 
+   void Teardown() override;
    void Update(Real);
    void Refresh() override;
 };

@@ -22,6 +22,12 @@ Bond::Bond(World const* producer, Neat const& descriptor)
    VERBOSE_PHYSICS("Initialized");
 }
 
+/// First stage destruction
+void Bond::Teardown() {
+   ProducedFrom<World>::Teardown();
+   Things::Part::Teardown();
+}
+
 /// Refresh the component on environment change                               
 void Bond::Refresh() {
 
