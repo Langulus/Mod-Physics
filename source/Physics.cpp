@@ -34,6 +34,8 @@ Physics::Physics(Runtime* runtime, Neat const&)
    Math::RegisterNormals();
    Math::RegisterPrimitives();
    Math::RegisterAngles();
+   Math::RegisterTags();
+   Math::RegisterVerbs();
    VERBOSE_PHYSICS("Initialized");
 }
 
