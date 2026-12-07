@@ -6,6 +6,7 @@
 /// SPDX-License-Identifier: GPL-3.0-or-later                                 
 ///                                                                           
 #include "Instance.hpp"
+#include <Langulus/Math/Tags.hpp>
 #include "Physics.hpp"
 #include <Langulus/Things/Hierarchy-Seek.inl>
 
