@@ -9,6 +9,8 @@
 #include <Langulus/Testing.hpp>
 #include <Langulus/Thing.hpp>
 #include <Langulus/Allocator.hpp>
+#include <Langulus/Math/Tags.hpp>
+#include <Langulus/Numbers/TAngle.hpp>
 #include <Langulus/Verbs/Conjunct.hpp>
 #include <Langulus/Verbs/Do.hpp>
 #include <Langulus/Verbs/Select.hpp>
@@ -157,5 +159,38 @@ SCENARIO("Physics creation") {
       REQUIRE(memoryState.Assert());
       REQUIRE_FALSE(Allocator::CollectGarbage());
    }
+}
+
+TEST_CASE("Relative movement follows the view after yaw and pitch") {
+   auto root = Thing::Root("Physics");
+   REQUIRE(root.CreatePart<Things::World>());
+   auto player = root.CreateChild("Player");
+   auto part = player->CreatePart<Things::Instance>(Tags::Place {0, 20, 20});
+   REQUIRE(part);
+   auto& instance = part.As<Things::Instance>();
+
+   const auto relative = MetaTagOf<Tags::Relative>();
+   auto look = Verbs::Move {Math::Yaw {0.6_real}, Math::Pitch {0.4_real}}.In(&instance);
+   REQUIRE(look.Run());
+
+   const auto view = instance.GetViewTransform().Invert();
+   REQUIRE(Math::Abs(view[2][0]) > 0.1_real);
+   REQUIRE(Math::Abs(view[2][1]) > 0.1_real);
+   const auto step = 4 * Time {16ms}.Seconds();
+   const auto check = [&](Math::Vec4 const& direction, Math::Vec3 const& expected) {
+      const auto before = instance.GetViewTransform().GetPosition();
+      auto move = Verbs::Move {Math::Vec3 {direction} * 4, relative}.In(&instance);
+      REQUIRE(move.Run());
+      REQUIRE(root.Update(16ms));
+      const auto displacement = instance.GetViewTransform().GetPosition() - before;
+      const auto local = view * Math::Vec4 {displacement, 0};
+      REQUIRE(local[0] == doctest::Approx(expected[0] * step).epsilon(1e-5));
+      REQUIRE(local[1] == doctest::Approx(expected[1] * step).epsilon(1e-5));
+      REQUIRE(local[2] == doctest::Approx(expected[2] * step).epsilon(1e-5));
+   };
+   check(Axes::Forward<Real>, {0, 0, -1});
+   check(Axes::Backward<Real>, {0, 0, 1});
+   check(Axes::Left<Real>, {-1, 0, 0});
+   check(Axes::Right<Real>, {1, 0, 0});
 }
 

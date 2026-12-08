@@ -107,12 +107,7 @@ void Instance::Move(Verb& verb) {
    // needs a flow, and didn't move anything here). Place the instance at   
    // the point directly, as TInstance::Move documents ("sets a new        
    // position"); relative moves and normals still go through TInstance.   
-   bool relative = false;
-   verb.ForEachDeep([&relative](RTTI::TMeta const& tag) {
-      if (tag == MetaTagOf<Tags::Relative>())
-         relative = true;
-   });
-   if (not relative) {
+   if (not Math::IsRelativeMove(verb)) {
       bool placed = false;
       verb.ForEachDeep([&](Vec3 const& point) {
          mData.mPosition = point * verb.GetMass();
